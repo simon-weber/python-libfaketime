@@ -18,7 +18,10 @@ from pytz import utc
 # This env var is set by reexec to ensure we don't reload more than once.
 
 _DID_REEXEC_VAR = "FAKETIME_DID_REEXEC"
-_FAKETIME_FMT = "%Y-%m-%d %T.%f"
+_DATETIME_FMT = "%Y-%m-%d %T.%f"
+# libfaketime passes this to the C strptime(), which does not support %f.
+# It parses the fractional seconds itself.
+_FAKETIME_FMT = "%Y-%m-%d %T"
 
 
 def _get_lib_path():
@@ -176,7 +179,7 @@ class fake_time:
         return None
 
     def _format_datetime(self, _datetime):
-        return _datetime.strftime(_FAKETIME_FMT)
+        return _datetime.strftime(_DATETIME_FMT)
 
     def _update_time(self, time):
         if not self.timestamp_file:

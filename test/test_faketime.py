@@ -1,5 +1,7 @@
 import datetime
 import os
+import subprocess
+import sys
 import time
 import uuid
 from unittest.mock import patch
@@ -128,6 +130,25 @@ class TestFaketime:
 
         with fake_time(timestamp_file=file_path):
             assert datetime.datetime(2000, 1, 1, 11, 0, 5) == datetime.datetime.now()
+
+    @pytest.mark.parametrize("use_timestamp_file", [False, True])
+    def test_subprocess(self, tmp_path, use_timestamp_file):
+        """Check that a subprocess gets the fake time, including microseconds."""
+        timestamp_file = str(tmp_path / "faketime.rc") if use_timestamp_file else None
+
+        with fake_time("2000-01-01 10:00:05.123456", timestamp_file=timestamp_file):
+            process = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import datetime; print(datetime.datetime.now())",
+                ],
+                capture_output=True,
+                text=True,
+            )
+
+        assert process.returncode == 0, process.stderr
+        assert process.stdout == "2000-01-01 10:00:05.123456\n"
 
 
 class TestUUID1Deadlock:
